@@ -119,4 +119,61 @@ class AppDatabase {
         where: 'session_id = ? AND exercise_id = ? AND set_number = ?',
         whereArgs: [sessionId, exerciseId, setNumber]);
   }
+
+  // ---- Edición de rutina ----
+  Future<List<Map<String, Object?>>> allDays() async =>
+      (await db).query('routine_days', orderBy: 'weekday');
+
+  Future<void> updateRoutineExercise(int id,
+      {required int sets,
+      required int repsMin,
+      required int repsMax,
+      required double weight,
+      required String notes}) async {
+    await (await db).update(
+        'routine_exercises',
+        {
+          'sets': sets,
+          'reps_min': repsMin,
+          'reps_max': repsMax,
+          'target_weight_lbs': weight,
+          'notes': notes,
+        },
+        where: 'id = ?',
+        whereArgs: [id]);
+  }
+
+  Future<void> addRoutineExercise(int dayId,
+      {required String name,
+      required String group,
+      required int sets,
+      required int repsMin,
+      required int repsMax,
+      required double weight,
+      required String notes}) async {
+    final d = await db;
+    final found =
+        await d.query('exercises', where: 'name = ?', whereArgs: [name]);
+    final exId = found.isNotEmpty
+        ? found.first['id'] as int
+        : await d.insert('exercises', {'name': name, 'muscle_group': group});
+    final maxPos = await d.rawQuery(
+        'SELECT COALESCE(MAX(position), -1) AS m FROM routine_exercises WHERE day_id = ?',
+        [dayId]);
+    await d.insert('routine_exercises', {
+      'day_id': dayId,
+      'exercise_id': exId,
+      'position': (maxPos.first['m'] as int) + 1,
+      'sets': sets,
+      'reps_min': repsMin,
+      'reps_max': repsMax,
+      'target_weight_lbs': weight,
+      'notes': notes,
+    });
+  }
+
+  Future<void> deleteRoutineExercise(int id) async {
+    await (await db)
+        .delete('routine_exercises', where: 'id = ?', whereArgs: [id]);
+  }
 }

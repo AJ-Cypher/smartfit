@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'app_database.dart';
+import 'data/app_database.dart';
+import 'routine_screen.dart';
 
 void main() => runApp(const SmartFitApp());
 
@@ -10,7 +11,33 @@ class SmartFitApp extends StatelessWidget {
         title: 'SmartFit',
         theme: ThemeData(
             colorSchemeSeed: Colors.deepOrange, useMaterial3: true),
-        home: const TodayScreen(),
+        home: const HomeShell(),
+      );
+}
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  // Al cambiar de pestaña se vuelve a crear la pantalla y recarga los datos.
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: _index == 0 ? const TodayScreen() : const RoutineScreen(),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.fitness_center), label: 'Hoy'),
+            NavigationDestination(
+                icon: Icon(Icons.edit_calendar), label: 'Rutina'),
+          ],
+        ),
       );
 }
 
@@ -26,6 +53,7 @@ class _TodayScreenState extends State<TodayScreen> {
   List<Map<String, Object?>> _exercises = [];
   Map<String, Map<String, Object?>> _logged = {};
   int? _sessionId;
+  int _weekday = DateTime.now().weekday; // 1=lunes ... 7=domingo
 
   String get _today => DateTime.now().toIso8601String().substring(0, 10);
 
@@ -36,7 +64,7 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Future<void> _load() async {
-    final day = await _db.dayForWeekday(DateTime.now().weekday);
+    final day = await _db.dayForWeekday(_weekday);
     if (day == null) {
       setState(() => _day = null);
       return;
@@ -53,15 +81,33 @@ class _TodayScreenState extends State<TodayScreen> {
     });
   }
 
+  Widget _dayPicker() => PopupMenuButton<int>(
+        icon: const Icon(Icons.calendar_month),
+        tooltip: 'Ver otro día',
+        onSelected: (d) {
+          _weekday = d;
+          _load();
+        },
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 1, child: Text('Lunes')),
+          PopupMenuItem(value: 2, child: Text('Martes')),
+          PopupMenuItem(value: 3, child: Text('Miércoles')),
+          PopupMenuItem(value: 4, child: Text('Jueves')),
+          PopupMenuItem(value: 5, child: Text('Viernes')),
+          PopupMenuItem(value: 6, child: Text('Sábado')),
+          PopupMenuItem(value: 7, child: Text('Domingo')),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     if (_day == null) {
       return Scaffold(
-          appBar: AppBar(title: const Text('SmartFit')),
+          appBar: AppBar(title: const Text('SmartFit'), actions: [_dayPicker()]),
           body: const Center(child: Text('Hoy es día de descanso 💤')));
     }
     return Scaffold(
-      appBar: AppBar(title: Text(_day!['name'] as String)),
+      appBar: AppBar(title: Text(_day!['name'] as String), actions: [_dayPicker()]),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
