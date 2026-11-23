@@ -1,7 +1,7 @@
 // Generado a partir de Rutina_PPL_6_dias.xlsx
 // weekday: 1=lunes ... 7=domingo (igual que DateTime.weekday)
 const List<Map<String, dynamic>> seedRoutine = [
-  {'weekday': 7, 'name': 'Domingo - Push (Pecho alto)', 'exercises': [
+  {'weekday': 7, 'name': 'Push (Pecho alto)', 'exercises': [
       {'name': 'Press inclinado (Maquina)', 'group': 'Pecho', 'sets': 3, 'repsMin': 8, 'repsMax': 8, 'weight': 90.0, 'notes': ''},
       {'name': 'Aperturas en Peck deck', 'group': 'Pecho', 'sets': 3, 'repsMin': 8, 'repsMax': 8, 'weight': 205.0, 'notes': ''},
       {'name': 'Press militar maquina', 'group': 'Hombro', 'sets': 3, 'repsMin': 8, 'repsMax': 10, 'weight': 120.0, 'notes': 'maquina agarre neutro'},
@@ -17,7 +17,7 @@ const List<Map<String, dynamic>> seedRoutine = [
       {'name': 'Face pull', 'group': 'Espalda', 'sets': 3, 'repsMin': 8, 'repsMax': 10, 'weight': 50.0, 'notes': ''},
       {'name': 'Curl en banco inclinado mancuernas', 'group': 'Biceps', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 50.0, 'notes': ''},
       {'name': 'Curl martillo mancuernas', 'group': 'Biceps', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 60.0, 'notes': ''},
-    ], 'name': 'Martes - Pull (Amplitud)'},
+    ], 'name': 'Pull (Amplitud)'},
   {'weekday': 3, 'exercises': [
       {'name': 'Hip abductor', 'group': 'Abductor - gluteo', 'sets': 2, 'repsMin': 8, 'repsMax': 10, 'weight': 250.0, 'notes': ''},
       {'name': 'Extensiones de cuadriceps', 'group': 'Cuadriceps', 'sets': 2, 'repsMin': 8, 'repsMax': 10, 'weight': 190.0, 'notes': ''},
@@ -25,7 +25,7 @@ const List<Map<String, dynamic>> seedRoutine = [
       {'name': 'Sentadilla pendulo', 'group': 'Cuadriceps', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 110.0, 'notes': ''},
       {'name': 'Peso muerto rumano', 'group': 'Isquios - gluteo', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 90.0, 'notes': ''},
       {'name': 'Pantorrilla', 'group': 'Pantorrilla', 'sets': 3, 'repsMin': 8, 'repsMax': 10, 'weight': 235.0, 'notes': ''},
-    ], 'name': 'Miércoles - Piernas (Cuádriceps)'},
+    ], 'name': 'Piernas (Cuádriceps)'},
   {'weekday': 4, 'exercises': [
       {'name': 'Curl en banco inclinado mancuernas', 'group': 'Biceps', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 50.0, 'notes': ''},
       {'name': 'Curl martillo mancuernas', 'group': 'Biceps', 'sets': 2, 'repsMin': 6, 'repsMax': 8, 'weight': 60.0, 'notes': ''},
@@ -36,7 +36,7 @@ const List<Map<String, dynamic>> seedRoutine = [
       {'name': 'Press inclinado (Maquina)', 'group': 'Pecho', 'sets': 3, 'repsMin': 8, 'repsMax': 8, 'weight': 90.0, 'notes': ''},
       {'name': 'Aperturas en Peck deck', 'group': 'Pecho', 'sets': 3, 'repsMin': 8, 'repsMax': 8, 'weight': 205.0, 'notes': ''},
       {'name': 'Elevaciones laterales polea', 'group': 'Hombro', 'sets': 3, 'repsMin': 8, 'repsMax': 10, 'weight': 30.0, 'notes': ''},
-    ], 'name': 'Jueves - Upper'},
+    ], 'name': 'Upper'},
   {'weekday': 5, 'exercises': [
       {'name': 'Hip abductor', 'group': 'Abductor - gluteo', 'sets': 2, 'repsMin': 8, 'repsMax': 10, 'weight': 250.0, 'notes': ''},
       {'name': 'Extensiones de cuadriceps', 'group': 'Cuadriceps', 'sets': 2, 'repsMin': 8, 'repsMax': 10, 'weight': 190.0, 'notes': ''},
@@ -44,5 +44,5 @@ const List<Map<String, dynamic>> seedRoutine = [
       {'name': 'Sentadilla pendulo', 'group': 'Cuadriceps', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 110.0, 'notes': ''},
       {'name': 'Peso muerto rumano', 'group': 'Isquios - gluteo', 'sets': 3, 'repsMin': 6, 'repsMax': 8, 'weight': 90.0, 'notes': ''},
       {'name': 'Pantorrilla', 'group': 'Pantorrilla', 'sets': 3, 'repsMin': 8, 'repsMax': 10, 'weight': 235.0, 'notes': ''},
-    ], 'name': 'Viernes - Piernas (Cuádriceps)'},
+    ], 'name': 'Piernas (Cuádriceps)'},
 ];

@@ -1,0 +1,66 @@
+import 'package:material_ui/material_ui.dart';
+import '../injection.dart';
+import 'history/history_page.dart';
+import 'routine/routine_page.dart';
+import 'settings/settings_controller.dart';
+import 'timer/rest_timer_bar.dart';
+import 'timer/rest_timer_controller.dart';
+import 'today/today_page.dart';
+import 'volume/volume_page.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, required this.deps, required this.settings});
+  final AppDependencies deps;
+  final SettingsController settings;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  // El temporizador vive aquí para que siga corriendo al cambiar de pestaña.
+  late final RestTimerController _timer = RestTimerController(() {
+    final s = widget.settings.settings;
+    return widget.deps.ringRestAlarm(sound: s.soundEnabled, vibrate: s.vibrationEnabled);
+  });
+
+  @override
+  void dispose() {
+    _timer.dispose();
+    super.dispose();
+  }
+
+  // Al cambiar de pestaña la pantalla se vuelve a crear y recarga sus datos.
+  Widget _page() {
+    switch (_index) {
+      case 0:
+        return TodayPage(deps: widget.deps, settings: widget.settings, timer: _timer);
+      case 1:
+        return RoutinePage(deps: widget.deps);
+      case 2:
+        return VolumePage(deps: widget.deps);
+      default:
+        return HistoryPage(deps: widget.deps);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: _page(),
+        bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+          RestTimerBar(controller: _timer),
+          NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.fitness_center), label: 'Hoy'),
+              NavigationDestination(icon: Icon(Icons.edit_calendar), label: 'Rutina'),
+              NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Series'),
+              NavigationDestination(icon: Icon(Icons.history), label: 'Historial'),
+            ],
+          ),
+        ]),
+      );
+}
