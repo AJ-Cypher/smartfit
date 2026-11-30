@@ -21,10 +21,14 @@ class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
   // El temporizador vive aquí para que siga corriendo al cambiar de pestaña.
-  late final RestTimerController _timer = RestTimerController(() {
-    final s = widget.settings.settings;
-    return widget.deps.ringRestAlarm(sound: s.soundEnabled, vibrate: s.vibrationEnabled);
-  });
+  late final RestTimerController _timer = RestTimerController(
+    onSchedule: (end) {
+      final s = widget.settings.settings;
+      return widget.deps.scheduleRestAlarm(end,
+          sound: s.soundEnabled, vibrate: s.vibrationEnabled);
+    },
+    onCancel: () => widget.deps.cancelRestAlarm(),
+  );
 
   @override
   void dispose() {

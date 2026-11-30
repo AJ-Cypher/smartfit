@@ -182,9 +182,17 @@ class SaveSettings {
   }
 }
 
-class RingRestAlarm {
-  const RingRestAlarm(this._alarm);
+class ScheduleRestAlarm {
+  const ScheduleRestAlarm(this._alarm);
   final AlarmService _alarm;
-  Future<void> call({required bool sound, required bool vibrate}) =>
-      _alarm.ring(sound: sound, vibrate: vibrate);
+  Future<void> call(DateTime at, {required bool sound, required bool vibrate}) =>
+      _alarm.schedule(at, sound: sound, vibrate: vibrate);
 }
+
+class CancelRestAlarm {
+  const CancelRestAlarm(this._alarm);
+  final AlarmService _alarm;
+  Future<void> call() => _alarm.cancel();
+}
+
+

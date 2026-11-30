@@ -1,6 +1,6 @@
 import 'data/datasources/app_database.dart';
 import 'data/repositories/sqlite_settings_repository.dart';
-import 'data/services/audio_alarm_service.dart';
+import 'data/services/alarm_package_service.dart';
 import 'data/repositories/sqlite_routine_repository.dart';
 import 'data/repositories/sqlite_workout_repository.dart';
 import 'domain/repositories/repositories.dart';
@@ -30,7 +30,8 @@ class AppDependencies {
         getWeekReport = GetWeekReport(w),
         getSettings = GetSettings(st),
         saveSettings = SaveSettings(st),
-        ringRestAlarm = RingRestAlarm(alarm);
+        scheduleRestAlarm = ScheduleRestAlarm(alarm),
+        cancelRestAlarm = CancelRestAlarm(alarm);
 
   factory AppDependencies.create() {
     final database = AppDatabase();
@@ -38,7 +39,7 @@ class AppDependencies {
       SqliteRoutineRepository(database),
       SqliteWorkoutRepository(database),
       SqliteSettingsRepository(database),
-      AudioAlarmService(),
+      AlarmPackageService(),
     );
   }
 
@@ -61,5 +62,6 @@ class AppDependencies {
   final GetWeekReport getWeekReport;
   final GetSettings getSettings;
   final SaveSettings saveSettings;
-  final RingRestAlarm ringRestAlarm;
+  final ScheduleRestAlarm scheduleRestAlarm;
+  final CancelRestAlarm cancelRestAlarm;
 }
