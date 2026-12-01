@@ -56,4 +56,17 @@ class RoutineController extends ChangeNotifier {
     await _d.renameDay(dayId, name);
     await load();
   }
+
+    /// Reordena en pantalla al instante y luego guarda el nuevo orden.
+  Future<void> reorderExercises(int dayId, int oldIndex, int newIndex) async {
+    final day = days.firstWhere((d) => d.id == dayId);
+    final reordered = [...day.exercises];
+    final moved = reordered.removeAt(oldIndex);
+    final targetIndex = newIndex > oldIndex ? newIndex - 1 : newIndex;
+    reordered.insert(targetIndex, moved);
+
+    days = [for (final d in days) d.id == dayId ? d.withExercises(reordered) : d];
+    notifyListeners();
+    await _d.reorderExercises(dayId, [for (final e in reordered) e.id]);
+  }
 }

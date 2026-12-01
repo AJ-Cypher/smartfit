@@ -4,7 +4,6 @@ import '../../core/format.dart';
 import '../../domain/entities/entities.dart';
 import '../../injection.dart';
 import '../settings/settings_controller.dart';
-import '../settings/settings_page.dart';
 import '../timer/rest_timer_controller.dart';
 import 'today_controller.dart';
 
@@ -51,37 +50,18 @@ class _TodayPageState extends State<TodayPage> {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              weekdayName(_c.weekday),
-                              style: text.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              day?.name ?? 'Día de descanso',
-                              style: text.titleMedium,
-                            ),
-                          ],
+                      Text(
+                        weekdayName(_c.weekday),
+                        style: text.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Configuración',
-                        icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SettingsPage(
-                              deps: widget.deps,
-                              controller: widget.settings,
-                            ),
-                          ),
-                        ),
+                      Text(
+                        day?.name ?? 'Día de descanso',
+                        style: text.titleMedium,
                       ),
                     ],
                   ),

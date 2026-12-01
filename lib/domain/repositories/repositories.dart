@@ -6,6 +6,7 @@ abstract class RoutineRepository {
   Future<void> updateExercise(int entryId, ExerciseInput input);
   Future<void> addExercise(int dayId, ExerciseInput input);
   Future<void> deleteExercise(int entryId);
+  Future<void> reorderExercises(int dayId, List<int> orderedEntryIds);
 
   /// Mueve la sesión a ese día de la semana. Si ya había otra sesión, se intercambian.
   Future<void> moveDayToWeekday(int dayId, int weekday);

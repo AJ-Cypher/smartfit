@@ -21,6 +21,8 @@ class SqliteSettingsRepository implements SettingsRepository {
       soundEnabled: (m['sound'] ?? '1') == '1',
       vibrationEnabled: (m['vibration'] ?? '1') == '1',
       autoStartTimer: (m['auto_timer'] ?? '1') == '1',
+      alarmSound: AlarmSound.values.firstWhere((s) => s.name == m['alarm_sound'],
+          orElse: () => AlarmSound.bell),
     );
   }
 
@@ -33,6 +35,7 @@ class SqliteSettingsRepository implements SettingsRepository {
       'sound': s.soundEnabled ? '1' : '0',
       'vibration': s.vibrationEnabled ? '1' : '0',
       'auto_timer': s.autoStartTimer ? '1' : '0',
+      'alarm_sound': s.alarmSound.name,
     };
     final batch = db.batch();
     values.forEach((k, v) => batch.insert(

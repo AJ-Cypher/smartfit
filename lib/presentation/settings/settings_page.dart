@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../domain/entities/entities.dart';
 import '../../injection.dart';
 import 'settings_controller.dart';
+import 'alarm_sound_labels.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.deps, required this.controller});
@@ -101,6 +102,23 @@ class SettingsPage extends StatelessWidget {
                 onChanged: (v) =>
                     controller.update(s.copyWith(vibrationEnabled: v)),
               ),
+              const SizedBox(height: 8),
+              Text('Sonido de la alarma', style: title),
+              RadioGroup<AlarmSound>(
+                groupValue: s.alarmSound,
+                onChanged: (value) =>
+                    controller.update(s.copyWith(alarmSound: value)),
+                child: Column(
+                  children: [
+                    for (final tone in AlarmSound.values)
+                      RadioListTile<AlarmSound>(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(tone.label),
+                        value: tone,
+                      ),
+                  ],
+                ),
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
@@ -108,8 +126,9 @@ class SettingsPage extends StatelessWidget {
                   label: const Text('Probar aviso'),
                   onPressed: () => deps.scheduleRestAlarm(
                     DateTime.now().add(const Duration(seconds: 3)),
+                    tone: s.alarmSound,
                     sound: s.soundEnabled,
-                    vibrate: s.vibrationEnabled,
+                    vibrate: s.vibrationEnabled
                   ),
                 ),
               ),

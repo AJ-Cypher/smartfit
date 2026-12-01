@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/format.dart';
 import '../../domain/entities/entities.dart';
+import '../../domain/entities/muscle_groups.dart';
 
 /// Formulario para crear o editar un ejercicio (nombre, grupo, series, reps, peso, notas).
 class ExerciseDialog extends StatefulWidget {
@@ -13,7 +14,8 @@ class ExerciseDialog extends StatefulWidget {
 
 class _ExerciseDialogState extends State<ExerciseDialog> {
   late final _name = TextEditingController(text: widget.existing?.name);
-  late final _group = TextEditingController(text: widget.existing?.muscleGroup);
+  late final String _originalGroup = widget.existing?.muscleGroup ?? '';
+  late String _muscleGroup = _originalGroup;
   late final _sets = TextEditingController(text: '${widget.existing?.sets ?? 3}');
   late final _repsMin = TextEditingController(text: '${widget.existing?.repsMin ?? 8}');
   late final _repsMax = TextEditingController(text: '${widget.existing?.repsMax ?? 10}');
@@ -23,7 +25,7 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _group, _sets, _repsMin, _repsMax, _weight, _notes]) {
+    for (final c in [_name, _sets, _repsMin, _repsMax, _weight, _notes]) {
       c.dispose();
     }
     super.dispose();
@@ -39,6 +41,27 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
           ),
         ),
       );
+      
+  List<String> get _muscleGroupOptions => [
+    ...muscleGroups,
+    if(_originalGroup.isNotEmpty && !muscleGroups.contains(_originalGroup))
+      _originalGroup,
+
+  ];
+
+  Widget _buildMuscleGroupDropdown() => DropdownButtonFormField<String>(
+    initialValue: _muscleGroup.isEmpty ? null : _muscleGroup,
+    decoration: const InputDecoration(labelText: 'Grupo muscular'),
+    isExpanded: true,
+    menuMaxHeight: 320,
+    items: [
+      for (final g in _muscleGroupOptions)
+        DropdownMenuItem(value: g, child: Text(g)),
+    ],
+    onChanged: (value) => _muscleGroup = value ?? '',
+  ); 
+    
+  
 
   void _save() {
     if (_name.text.trim().isEmpty) return;
@@ -47,7 +70,7 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
       context,
       ExerciseInput(
         name: _name.text,
-        muscleGroup: _group.text,
+        muscleGroup: _muscleGroup,
         sets: int.tryParse(_sets.text) ?? 3,
         repsMin: lo,
         repsMax: int.tryParse(_repsMax.text) ?? lo,
@@ -66,9 +89,7 @@ class _ExerciseDialogState extends State<ExerciseDialog> {
           TextField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'Ejercicio')),
-          TextField(
-              controller: _group,
-              decoration: const InputDecoration(labelText: 'Grupo muscular')),
+          _buildMuscleGroupDropdown(),
           Row(children: [
             _number(_sets, 'Series'),
             _number(_repsMin, 'Reps mín'),

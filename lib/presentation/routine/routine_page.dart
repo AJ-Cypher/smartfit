@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/format.dart';
 import '../../domain/entities/entities.dart';
 import '../../injection.dart';
 import 'name_dialog.dart';
 import 'routine_controller.dart';
 import 'session_detail_page.dart';
+import 'mucle_group_icons.dart';
 
 /// Semana completa en cuadrícula: los 7 días, con sesiones y descansos.
 /// Mantén presionada una sesión y arrástrala a otro día para moverla.
@@ -25,11 +27,18 @@ class _RoutinePageState extends State<RoutinePage> {
     super.dispose();
   }
 
-  void _open(int dayId) => Navigator.push(context,
-      MaterialPageRoute(builder: (_) => SessionDetailPage(controller: _c, dayId: dayId)));
+  void _open(int dayId) => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => SessionDetailPage(controller: _c, dayId: dayId),
+    ),
+  );
 
   Future<void> _createOn(int weekday) async {
-    final name = await askName(context, title: 'Nueva sesión · ${weekdayName(weekday)}');
+    final name = await askName(
+      context,
+      title: 'Nueva sesión · ${weekdayName(weekday)}',
+    );
     if (name == null) return;
     final id = await _c.createDay(weekday, name);
     if (mounted) _open(id);
@@ -71,24 +80,27 @@ class _RoutinePageState extends State<RoutinePage> {
       listenable: _c,
       builder: (context, _) => Scaffold(
         appBar: AppBar(title: const Text('Mi semana')),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          Text(
-            'Toca un día para editarlo. Mantén presionada una sesión y '
-            'arrástrala a otro día para moverla. En un día de descanso, tócalo '
-            'para crear una sesión.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15,
-            children: [for (var w = 1; w <= 7; w++) _slot(w)],
-          ),
-        ]),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Toca un día para editarlo. Mantén presionada una sesión y '
+              'arrástrala a otro día para moverla. En un día de descanso, tócalo '
+              'para crear una sesión.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.15,
+              children: [for (var w = 1; w <= 7; w++) _slot(w)],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -101,10 +113,15 @@ class _DayCell extends StatelessWidget {
     required this.onTap,
     this.highlighted = false,
   });
+
   final int weekday;
   final RoutineDay? day;
   final VoidCallback onTap;
   final bool highlighted;
+
+  IconData _iconFor(RoutineDay? day) => day == null
+      ? Icons.bedtime_outlined
+      : iconForMuscleGroup(day.dominantMuscleGroup);
 
   @override
   Widget build(BuildContext context) {
@@ -141,13 +158,11 @@ class _DayCell extends StatelessWidget {
                         color: d == null ? cs.onSurfaceVariant : cs.onPrimary)),
               ),
               const Spacer(),
-              if (d != null)
-                Icon(Icons.drag_indicator, color: cs.onPrimaryContainer.withValues(alpha: 0.6)),
+              Icon(_iconFor(d),
+                  color: d == null ? cs.onSurfaceVariant : cs.onPrimaryContainer),
             ]),
             const Spacer(),
             if (d == null) ...[
-              Icon(Icons.bedtime_outlined, color: cs.onSurfaceVariant),
-              const SizedBox(height: 4),
               Text('Descanso', style: text.titleMedium),
               Text('Toca para crear sesión', style: text.bodySmall),
             ] else ...[

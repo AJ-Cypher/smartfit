@@ -18,6 +18,7 @@ class AppDependencies {
         deleteExercise = DeleteExercise(r),
         moveDay = MoveDayToWeekday(r),
         renameDay = RenameDay(r),
+        reorderExercises = ReorderExercises(r),
         createDay = CreateDay(r),
         deleteDay = DeleteDay(r),
         getWeeklyVolume = GetWeeklyVolume(r),
@@ -64,4 +65,6 @@ class AppDependencies {
   final SaveSettings saveSettings;
   final ScheduleRestAlarm scheduleRestAlarm;
   final CancelRestAlarm cancelRestAlarm;
+  final ReorderExercises reorderExercises;
+
 }

@@ -7,6 +7,7 @@ import 'timer/rest_timer_bar.dart';
 import 'timer/rest_timer_controller.dart';
 import 'today/today_page.dart';
 import 'volume/volume_page.dart';
+import 'settings/settings_page.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.deps, required this.settings});
@@ -25,7 +26,7 @@ class _HomeShellState extends State<HomeShell> {
     onSchedule: (end) {
       final s = widget.settings.settings;
       return widget.deps.scheduleRestAlarm(end,
-          sound: s.soundEnabled, vibrate: s.vibrationEnabled);
+          tone: s.alarmSound, sound: s.soundEnabled, vibrate: s.vibrationEnabled);
     },
     onCancel: () => widget.deps.cancelRestAlarm(),
   );
@@ -37,22 +38,18 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   // Al cambiar de pestaña la pantalla se vuelve a crear y recarga sus datos.
-  Widget _page() {
-    switch (_index) {
-      case 0:
-        return TodayPage(deps: widget.deps, settings: widget.settings, timer: _timer);
-      case 1:
-        return RoutinePage(deps: widget.deps);
-      case 2:
-        return VolumePage(deps: widget.deps);
-      default:
-        return HistoryPage(deps: widget.deps);
-    }
-  }
+  Widget _currentPage() => switch (_index) {
+    0 => TodayPage(deps: widget.deps, settings: widget.settings, timer: _timer),
+    1 => RoutinePage(deps: widget.deps),
+    2 => VolumePage(deps: widget.deps),
+    3 => HistoryPage(deps: widget.deps),
+    _ => SettingsPage(deps: widget.deps, controller: widget.settings),
+    
+  };
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: _page(),
+        body: _currentPage(),
         bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
           RestTimerBar(controller: _timer),
           NavigationBar(
@@ -63,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
               NavigationDestination(icon: Icon(Icons.edit_calendar), label: 'Rutina'),
               NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Series'),
               NavigationDestination(icon: Icon(Icons.history), label: 'Historial'),
+              NavigationDestination(icon: Icon(Icons.settings), label: 'Ajustes'),
             ],
           ),
         ]),

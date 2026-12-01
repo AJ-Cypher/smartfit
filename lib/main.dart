@@ -35,7 +35,7 @@ class SmartFitApp extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: settings,
     builder: (context, _) => MaterialApp(
-      title: 'SmartFit',
+      title: 'SmartFit Pro',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _mode(settings.settings.themeMode),

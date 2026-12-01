@@ -20,6 +20,19 @@ class RoutineExercise {
 }
 
 class RoutineDay {
+  RoutineDay withExercises(List<RoutineExercise> newExercises) =>
+      RoutineDay(id: id, name: name, weekday: weekday, exercises: newExercises);
+  String get dominantMuscleGroup {
+    final setsByGroup = <String, int>{};
+    for (final exercise in exercises) {
+      if (exercise.muscleGroup.isEmpty) continue;
+      setsByGroup[exercise.muscleGroup] =
+          (setsByGroup[exercise.muscleGroup] ?? 0) + exercise.sets;
+    }
+    if (setsByGroup.isEmpty) return '';
+    return setsByGroup.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+  }
+
   const RoutineDay({
     required this.id,
     required this.name,
@@ -69,8 +82,10 @@ class MuscleVolume {
   final List<ExerciseVolume> exercises;
 
   int get weeklySets => exercises.fold(0, (a, e) => a + e.sets);
-  int get daysPerWeek =>
-      {for (final e in exercises) for (final d in e.days) d.weekday}.length;
+  int get daysPerWeek => {
+    for (final e in exercises)
+      for (final d in e.days) d.weekday,
+  }.length;
 }
 
 /// Datos que el usuario escribe al crear o editar un ejercicio de la rutina.
@@ -91,14 +106,14 @@ class ExerciseInput {
 
   /// Reglas de negocio: series >= 1, reps mín <= reps máx, peso >= 0.
   ExerciseInput sanitized() => ExerciseInput(
-        name: name.trim(),
-        muscleGroup: muscleGroup.trim(),
-        sets: sets < 1 ? 1 : sets,
-        repsMin: repsMin <= repsMax ? repsMin : repsMax,
-        repsMax: repsMin <= repsMax ? repsMax : repsMin,
-        weightLbs: weightLbs < 0 ? 0 : weightLbs,
-        notes: notes.trim(),
-      );
+    name: name.trim(),
+    muscleGroup: muscleGroup.trim(),
+    sets: sets < 1 ? 1 : sets,
+    repsMin: repsMin <= repsMax ? repsMin : repsMax,
+    repsMax: repsMin <= repsMax ? repsMax : repsMin,
+    weightLbs: weightLbs < 0 ? 0 : weightLbs,
+    notes: notes.trim(),
+  );
 }
 
 // ---- Historial y progreso ----
@@ -118,8 +133,11 @@ class PreviousPerformance {
 }
 
 class HistoryExercise {
-  const HistoryExercise(
-      {required this.exerciseId, required this.name, required this.sets});
+  const HistoryExercise({
+    required this.exerciseId,
+    required this.name,
+    required this.sets,
+  });
   final int exerciseId;
   final String name;
   final List<LoggedSet> sets;
@@ -130,8 +148,11 @@ class HistoryExercise {
 }
 
 class HistorySession {
-  const HistorySession(
-      {required this.date, required this.dayName, required this.exercises});
+  const HistorySession({
+    required this.date,
+    required this.dayName,
+    required this.exercises,
+  });
   final DateTime date;
   final String dayName;
   final List<HistoryExercise> exercises;
@@ -157,8 +178,11 @@ class ExerciseProgress {
 }
 
 class WeekReport {
-  const WeekReport(
-      {required this.weekStart, required this.sessions, required this.progress});
+  const WeekReport({
+    required this.weekStart,
+    required this.sessions,
+    required this.progress,
+  });
   final DateTime weekStart; // lunes
   final List<HistorySession> sessions;
   final List<ExerciseProgress> progress;
@@ -168,6 +192,8 @@ class WeekReport {
 
 enum AppThemeMode { system, light, dark }
 
+enum AlarmSound { phone, beeps, bell, digital, siren, gong }
+
 class AppSettings {
   const AppSettings({
     this.themeMode = AppThemeMode.system,
@@ -175,11 +201,13 @@ class AppSettings {
     this.soundEnabled = true,
     this.vibrationEnabled = true,
     this.autoStartTimer = true,
+    this.alarmSound = AlarmSound.phone,
   });
 
   final AppThemeMode themeMode;
   final int restSeconds;
   final bool soundEnabled, vibrationEnabled, autoStartTimer;
+  final AlarmSound alarmSound;
 
   AppSettings copyWith({
     AppThemeMode? themeMode,
@@ -187,12 +215,13 @@ class AppSettings {
     bool? soundEnabled,
     bool? vibrationEnabled,
     bool? autoStartTimer,
-  }) =>
-      AppSettings(
-        themeMode: themeMode ?? this.themeMode,
-        restSeconds: restSeconds ?? this.restSeconds,
-        soundEnabled: soundEnabled ?? this.soundEnabled,
-        vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
-        autoStartTimer: autoStartTimer ?? this.autoStartTimer,
-      );
+    AlarmSound? alarmSound,
+  }) => AppSettings(
+    themeMode: themeMode ?? this.themeMode,
+    restSeconds: restSeconds ?? this.restSeconds,
+    soundEnabled: soundEnabled ?? this.soundEnabled,
+    vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+    autoStartTimer: autoStartTimer ?? this.autoStartTimer,
+    alarmSound: alarmSound ?? this.alarmSound,
+  );
 }

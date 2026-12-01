@@ -1,13 +1,15 @@
 import 'package:alarm/alarm.dart';
+import '../../domain/entities/entities.dart';
 
 import '../../domain/services/alarm_service.dart';
 
 class AlarmPackageService implements AlarmService {
   static const _alarmId = 1;
 
-  @override
+   @override
   Future<void> schedule(
     DateTime at, {
+    required AlarmSound tone,
     required bool sound,
     required bool vibrate,
   }) async {
@@ -17,7 +19,7 @@ class AlarmPackageService implements AlarmService {
       alarmSettings: AlarmSettings(
         id: _alarmId,
         dateTime: when,
-        assetAudioPath: null,
+        assetAudioPath: _audioPathFor(tone),
         loopAudio: false,
         vibrate: vibrate,
         androidFullScreenIntent: true,
@@ -27,12 +29,22 @@ class AlarmPackageService implements AlarmService {
         ),
         notificationSettings: const NotificationSettings(
           title: 'Descanso terminado',
-          body: 'Siguiente Serie 💪',
+          body: 'Siguiente serie 💪',
           stopButton: 'Detener',
         ),
       ),
     );
   }
+
+  /// null = sonido de alarma del teléfono.
+  String? _audioPathFor(AlarmSound tone) => switch (tone) {
+        AlarmSound.phone => null,
+        AlarmSound.beeps => 'assets/sounds/beeps.wav',
+        AlarmSound.bell => 'assets/sounds/bell.wav',
+        AlarmSound.digital => 'assets/sounds/digital.wav',
+        AlarmSound.siren => 'assets/sounds/siren.wav',
+        AlarmSound.gong => 'assets/sounds/gong.wav',
+      };
 
   @override
   Future<void> cancel() => Alarm.stop(_alarmId);

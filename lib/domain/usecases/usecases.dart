@@ -185,8 +185,14 @@ class SaveSettings {
 class ScheduleRestAlarm {
   const ScheduleRestAlarm(this._alarm);
   final AlarmService _alarm;
-  Future<void> call(DateTime at, {required bool sound, required bool vibrate}) =>
-      _alarm.schedule(at, sound: sound, vibrate: vibrate);
+
+  Future<void> call(
+    DateTime at, {
+    required AlarmSound tone,
+    required bool sound,
+    required bool vibrate,
+  }) =>
+      _alarm.schedule(at, tone: tone, sound: sound, vibrate: vibrate);
 }
 
 class CancelRestAlarm {
@@ -195,4 +201,10 @@ class CancelRestAlarm {
   Future<void> call() => _alarm.cancel();
 }
 
+class ReorderExercises {
+  const ReorderExercises(this._repo);
+  final RoutineRepository _repo;
+  Future<void> call(int dayId, List<int> orderedEntryIds) =>
+      _repo.reorderExercises(dayId, orderedEntryIds);
+}
 

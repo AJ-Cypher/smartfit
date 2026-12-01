@@ -116,6 +116,21 @@ class SqliteRoutineRepository implements RoutineRepository {
   }
 
   @override
+  Future<void> reorderExercises(int dayId, List<int> orderedEntryIds) async {
+    final db = await _database.db;
+    await db.transaction((txn) async {
+      for (var position = 0; position < orderedEntryIds.length; position++) {
+        await txn.update(
+          'routine_exercises',
+          {'position': position},
+          where: 'id = ? AND day_id = ?',
+          whereArgs: [orderedEntryIds[position], dayId],
+        );
+      }
+    });
+  }
+
+  @override
   Future<void> moveDayToWeekday(int dayId, int weekday) async {
     final db = await _database.db;
     await db.transaction((txn) async {
