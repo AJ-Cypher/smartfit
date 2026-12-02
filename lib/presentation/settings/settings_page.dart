@@ -83,7 +83,7 @@ class SettingsPage extends StatelessWidget {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Iniciar al completar una serie'),
+                title: const Text('Preguntar el descanso al completar una serie'),
                 value: s.autoStartTimer,
                 onChanged: (v) =>
                     controller.update(s.copyWith(autoStartTimer: v)),

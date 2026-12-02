@@ -6,6 +6,7 @@ import '../../injection.dart';
 import '../settings/settings_controller.dart';
 import '../timer/rest_timer_controller.dart';
 import 'today_controller.dart';
+import 'rest_duration_dialog.dart';
 
 class TodayPage extends StatefulWidget {
   const TodayPage({
@@ -369,14 +370,16 @@ class _ExerciseCard extends StatelessWidget {
                         logged['${ex.exerciseId}-$s']?.weightLbs ??
                         ex.targetWeightLbs,
                     done: logged.containsKey('${ex.exerciseId}-$s'),
-                    previousLabel: _previousLabel(
-                      controller.previous[ex.exerciseId],
-                      s,
-                    ),
-                    onSave: (r, w) async {
-                      await controller.save(ex.exerciseId, s, r, w);
-                      final cfg = settings.settings;
-                      if (cfg.autoStartTimer) timer.start(cfg.restSeconds);
+                    lastWeek: controller.lastWeek[ex.exerciseId]?.setNumber(s),
+                    onSave: (reps, weight) async {
+                      await controller.save(ex.exerciseId, s, reps, weight);
+                      if (!context.mounted || !settings.settings.autoStartTimer)
+                        return;
+                      final seconds = await showRestDurationDialog(
+                        context,
+                        initialSeconds: settings.settings.restSeconds,
+                      );
+                      if (seconds != null) timer.start(seconds);
                     },
                   ),
               ],
@@ -389,10 +392,10 @@ class _ExerciseCard extends StatelessWidget {
 }
 
 /// "Anterior · 14 nov: 90 lb × 8" para la misma serie de la última vez.
-String? _previousLabel(PreviousPerformance? p, int setNumber) {
-  final set = p?.setNumber(setNumber);
-  if (p == null || set == null) return null;
-  return 'Anterior · ${fmtDay(p.date)}: ${fmtWeight(set.weightLbs)} lb × ${set.reps}';
+
+int _compareToLastWeek(int reps, double weight, LoggedSet lastWeek) {
+  final byWeight = weight.compareTo(lastWeek.weightLbs);
+  return byWeight != 0 ? byWeight : reps.compareTo(lastWeek.reps);
 }
 
 class _Pill extends StatelessWidget {
@@ -425,13 +428,13 @@ class _SetTile extends StatefulWidget {
     required this.initialReps,
     required this.initialWeight,
     required this.done,
-    required this.previousLabel,
+    required this.lastWeek,
     required this.onSave,
   });
   final int setNumber, initialReps;
   final double initialWeight;
   final bool done;
-  final String? previousLabel;
+  final LoggedSet? lastWeek;
   final Future<void> Function(int reps, double weight) onSave;
 
   @override
@@ -494,6 +497,34 @@ class _SetTileState extends State<_SetTile> {
     );
   }
 
+    Widget _buildLastWeekRow(ColorScheme colors) {
+    final last = widget.lastWeek;
+    final label = last == null
+        ? 'Semana pasada: sin registro'
+        : 'Semana pasada: ${last.reps} reps × ${fmtWeight(last.weightLbs)} lb';
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, top: 6),
+      child: Row(children: [
+        Icon(Icons.history, size: 14, color: colors.onSurfaceVariant),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(label,
+              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant)),
+        ),
+        if (last != null) _buildTrendIcon(last, colors),
+      ]),
+    );
+  }
+
+  Widget _buildTrendIcon(LoggedSet last, ColorScheme colors) {
+    final (IconData icon, Color color) = switch (_compareToLastWeek(reps, weight, last)) {
+      1 => (Icons.arrow_upward, Colors.green),
+      -1 => (Icons.arrow_downward, colors.error),
+      _ => (Icons.drag_handle, colors.onSurfaceVariant),
+    };
+    return Icon(icon, size: 16, color: color);
+  }
+  
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -545,19 +576,14 @@ class _SetTileState extends State<_SetTile> {
               ),
             ],
           ),
-          if (widget.previousLabel != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 4),
-              child: Text(
-                widget.previousLabel!,
-                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
-              ),
-            ),
+          _buildLastWeekRow(cs),
         ],
       ),
     );
   }
 }
+
+
 
 class _DoneButton extends StatelessWidget {
   const _DoneButton({required this.done, required this.onPressed});

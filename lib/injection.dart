@@ -27,7 +27,7 @@ class AppDependencies {
         getLoggedSets = GetLoggedSets(w),
         logSet = LogSet(w),
         undoSet = UndoSet(w),
-        getPreviousPerformance = GetPreviousPerformance(w),
+        getLastWeekPerformance = GetLastWeekPerformance(w),
         getWeekReport = GetWeekReport(w),
         getSettings = GetSettings(st),
         saveSettings = SaveSettings(st),
@@ -59,7 +59,7 @@ class AppDependencies {
   final GetLoggedSets getLoggedSets;
   final LogSet logSet;
   final UndoSet undoSet;
-  final GetPreviousPerformance getPreviousPerformance;
+  final GetLastWeekPerformance getLastWeekPerformance;
   final GetWeekReport getWeekReport;
   final GetSettings getSettings;
   final SaveSettings saveSettings;

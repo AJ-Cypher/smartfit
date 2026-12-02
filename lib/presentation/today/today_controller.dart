@@ -8,7 +8,7 @@ class TodayController extends ChangeNotifier {
 
   RoutineDay? day;
   Map<String, LoggedSet> logged = {};
-  Map<int, PreviousPerformance> previous = {}; // exerciseId -> la vez anterior
+  Map<int, PreviousPerformance> lastWeek = {}; // exerciseId -> la vez anterior
   Set<int> trainingDays = {}; // días de la semana que tienen sesión
   int weekday = DateTime.now().weekday; // 1 = lunes ... 7 = domingo
   bool loading = true;
@@ -30,9 +30,9 @@ class TodayController extends ChangeNotifier {
     day = await _d.getDayForWeekday(weekday);
     final date = viewedDate;
     _sessionId = day == null ? null : await _d.findSession(day!.id, date);
-    previous = day == null
+    lastWeek = day == null
         ? {}
-        : await _d.getPreviousPerformance(
+        : await _d.getLastWeekPerformance(
             [for (final e in day!.exercises) e.exerciseId], date);
     await _loadLogged();
     loading = false;

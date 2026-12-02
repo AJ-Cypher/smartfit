@@ -25,6 +25,8 @@ class UpdateExercise {
   }
 }
 
+
+
 class AddExercise {
   const AddExercise(this._repo);
   final RoutineRepository _repo;
@@ -107,18 +109,20 @@ class LogSet {
       _repo.logSet(sessionId, set);
 }
 
-class UndoSet {
-  const UndoSet(this._repo);
+class GetLastWeekPerformance{
+  const GetLastWeekPerformance(this._repo);
   final WorkoutRepository _repo;
-  Future<void> call(int sessionId, int exerciseId, int setNumber) =>
-      _repo.undoSet(sessionId, exerciseId, setNumber);
-}
 
-class GetPreviousPerformance {
-  const GetPreviousPerformance(this._repo);
-  final WorkoutRepository _repo;
-  Future<Map<int, PreviousPerformance>> call(List<int> exerciseIds, DateTime before) =>
-      _repo.getPreviousPerformance(exerciseIds, before);
+  Future<Map<int, PreviousPerformance>> call(
+    List<int> exerciseIds, DateTime date) {
+      final thisMonday = 
+          DateTime(date.year, date.month, date.day - (date.weekday - 1));
+      final lastMonday =
+          DateTime(thisMonday.year, thisMonday.month, thisMonday.day - 7);
+      final lastSunday =
+          DateTime(thisMonday.year, thisMonday.month, thisMonday.day - 1);
+      return _repo.getPerformanceBetween(exerciseIds, lastMonday, lastSunday);
+    }
 }
 
 /// Arma el reporte de una semana (lunes a domingo) y lo compara con la anterior.
@@ -206,5 +210,13 @@ class ReorderExercises {
   final RoutineRepository _repo;
   Future<void> call(int dayId, List<int> orderedEntryIds) =>
       _repo.reorderExercises(dayId, orderedEntryIds);
+}
+
+class UndoSet {
+  const UndoSet(this._repo);
+  final WorkoutRepository _repo;
+
+  Future<void> call(int sessionId, int exerciseId, int setNumber) =>
+      _repo.undoSet(sessionId, exerciseId, setNumber);
 }
 

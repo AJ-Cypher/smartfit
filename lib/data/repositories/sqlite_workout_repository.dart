@@ -76,8 +76,8 @@ class SqliteWorkoutRepository implements WorkoutRepository {
   }
 
   @override
-  Future<Map<int, PreviousPerformance>> getPreviousPerformance(
-      List<int> exerciseIds, DateTime before) async {
+  Future<Map<int, PreviousPerformance>> getPerformanceBetween(
+      List<int> exerciseIds, DateTime start, DateTime end) async {
     if (exerciseIds.isEmpty) return {};
     final db = await _database.db;
     final marks = List.filled(exerciseIds.length, '?').join(',');
@@ -85,8 +85,8 @@ class SqliteWorkoutRepository implements WorkoutRepository {
       SELECT s.date AS date, l.exercise_id AS exercise_id, l.set_number AS set_number,
              l.reps AS reps, l.weight_lbs AS weight
       FROM set_logs l JOIN workout_sessions s ON s.id = l.session_id
-      WHERE l.exercise_id IN ($marks) AND s.date < ?
-      ORDER BY s.date DESC, l.set_number''', [...exerciseIds, _dateKey(before)]);
+      WHERE l.exercise_id IN ($marks) AND s.date >= ? AND s.date <= ?
+      ORDER BY s.date DESC, l.set_number''', [...exerciseIds, _dateKey(start), _dateKey(end)]);
 
     final latestDate = <int, String>{};
     final sets = <int, List<LoggedSet>>{};

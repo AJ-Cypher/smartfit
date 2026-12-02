@@ -24,8 +24,9 @@ abstract class WorkoutRepository {
   Future<void> undoSet(int sessionId, int exerciseId, int setNumber);
 
   /// Última sesión anterior a [before] en la que se hizo cada ejercicio.
-  Future<Map<int, PreviousPerformance>> getPreviousPerformance(
-      List<int> exerciseIds, DateTime before);
+  Future<Map<int, PreviousPerformance>> getPerformanceBetween(
+    List<int> exerciseIds, DateTime start, DateTime end
+  );
 
   /// Sesiones con series registradas entre dos fechas (ambas incluidas).
   Future<List<HistorySession>> getSessionsBetween(DateTime start, DateTime end);
